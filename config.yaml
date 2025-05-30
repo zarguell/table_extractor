@@ -1,0 +1,176 @@
+# Document Table Extractor Configuration
+# This file configures how the table extraction tool processes documents and outputs data
+
+# ====================================================================================================
+# INPUT SETTINGS
+# Configure what files to process and how to handle them
+# ====================================================================================================
+input:
+  # File types to process (supported extensions)
+  file_types:
+    - '.pdf'
+    - '.png'
+    - '.jpg'
+    - '.jpeg'
+    - '.tiff'
+    - '.bmp'
+
+# ====================================================================================================
+# OUTPUT SETTINGS  
+# Configure output format and file handling
+# ====================================================================================================
+output:
+  # Output format: 'csv' or 'excel'
+  output_format: 'excel'
+  
+  # Output file name (without extension - will be added automatically)
+  output_file: 'extracted_table_data'
+  
+  # Include source information for each row (filename, page, row number)
+  # This adds extra columns for traceability but may not be needed for final output
+  include_source_info: true
+
+# ====================================================================================================
+# PROCESSING SETTINGS
+# Configure OCR and image processing parameters
+# ====================================================================================================
+processing:
+  # OCR confidence threshold (0-100) - cells below this will be flagged for review
+  ocr_confidence_threshold: 70
+  
+  # Tesseract Page Segmentation Mode (PSM)
+  # 6 = Uniform block of text (good for tables)
+  # 7 = Single text line
+  # 8 = Single word
+  # 13 = Raw line. Treat image as single text line, bypassing hacks
+  tesseract_psm: 6
+  
+  # PDF processing settings
+  pdf_dpi: 300  # DPI for converting PDF pages to images (higher = better quality, slower)
+  try_native_pdf_extraction: true  # Try to extract tables directly from PDF before OCR
+  
+  # Image preprocessing options
+  enhance_contrast: true    # Improve contrast for better OCR
+  denoise: true            # Remove noise from images
+  sharpen: false           # Sharpen images (can help but may introduce artifacts)
+  
+  # Table detection settings
+  min_table_area: 10000    # Minimum pixel area for detected table regions
+  
+  # Error handling
+  stop_on_error: false     # If true, stop processing on first error; if false, continue with next file
+
+# ====================================================================================================
+# TABLE STRUCTURE CONFIGURATION
+# Define how to interpret and reorganize the extracted table data
+# ====================================================================================================
+table_structure:
+  # Whether the first row contains headers
+  has_headers: true
+  
+  # Explicitly define column headers (leave empty to auto-detect or use generic names)
+  # If specified, these will be used instead of auto-detection
+  column_headers: []
+  # Example:
+  # column_headers:
+  #   - 'Employee ID'
+  #   - 'Name'
+  #   - 'Department'
+  #   - 'Salary'
+  #   - 'Date'
+  
+  # Specify which columns to include in output (leave empty to include all)
+  # Only these columns will appear in the final output
+  columns_to_include: []
+  # Example:
+  # columns_to_include:
+  #   - 'Employee ID'
+  #   - 'Name' 
+  #   - 'Salary'
+  
+  # Specify which columns to exclude from output (leave empty to exclude none)
+  # These columns will be removed from the final output
+  columns_to_exclude: []
+  # Example:
+  # columns_to_exclude:
+  #   - 'Internal Notes'
+  #   - 'Temp Field'
+  
+  # Define the order of columns in output (leave empty to keep original order)
+  # Columns will be reordered to match this list
+  column_order: []
+  # Example:
+  # column_order:
+  #   - 'Name'
+  #   - 'Employee ID'
+  #   - 'Department'
+  #   - 'Salary'
+
+# ====================================================================================================
+# LOGGING CONFIGURATION
+# Configure logging detail and output
+# ====================================================================================================
+logging:
+  # Logging level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: 'INFO'
+  
+  # Log file name
+  file: 'table_extractor.log'
+
+# ====================================================================================================
+# EXAMPLE CONFIGURATIONS FOR COMMON SCENARIOS
+# ====================================================================================================
+
+# Example 1: Processing employee data forms
+# table_structure:
+#   has_headers: true
+#   column_headers:
+#     - 'Employee ID'
+#     - 'First Name'
+#     - 'Last Name' 
+#     - 'Department'
+#     - 'Hire Date'
+#     - 'Salary'
+#     - 'Internal Notes'
+#   columns_to_include:
+#     - 'Employee ID'
+#     - 'First Name'
+#     - 'Last Name'
+#     - 'Department'
+#     - 'Hire Date'
+#     - 'Salary'
+#   column_order:
+#     - 'Employee ID'
+#     - 'Last Name'
+#     - 'First Name'
+#     - 'Department'
+#     - 'Hire Date'
+#     - 'Salary'
+
+# Example 2: Processing inventory sheets with no headers
+# table_structure:
+#   has_headers: false
+#   column_headers:
+#     - 'Item Code'
+#     - 'Description'
+#     - 'Quantity'
+#     - 'Unit Price'
+#     - 'Total Value'
+#   columns_to_exclude:
+#     - 'Internal Notes'
+
+# Example 3: High-accuracy processing with strict confidence requirements
+# processing:
+#   ocr_confidence_threshold: 85
+#   pdf_dpi: 400
+#   enhance_contrast: true
+#   denoise: true
+#   sharpen: true
+
+# Example 4: Fast processing with lower quality requirements
+# processing:
+#   ocr_confidence_threshold: 50
+#   pdf_dpi: 200
+#   enhance_contrast: false
+#   denoise: false
+#   sharpen: false
